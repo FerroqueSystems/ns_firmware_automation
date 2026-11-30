@@ -1,0 +1,41 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+
+# subscription_id   = "00000000-0000-0000-0000-000000000000"
+location            = "canadacentral"
+resource_group_name = "rg-nsfw-lab"
+prefix              = "nsfw-lab"
+
+# Your public IP (curl -s https://ifconfig.me) as /32.
+# Only source allowed to SSH to the bastion and to hit the ALB VIP.
+controlling_cidrs = ["203.0.113.10/32"]
+alb_ports         = [80, 443]
+
+# Bastion
+bastion_vm_size = "Standard_B2s"
+
+# Both keys are installed on every VM (bastion, VPX nsroot, agent). Paste key contents.
+ssh_public_keys = [
+  "ssh-ed25519 AAAA... key-one",
+  "ssh-ed25519 AAAA... key-two",
+]
+
+# NetScaler HA pair (3 NICs: management / public / private)
+adc_admin_password     = "<strong password>"
+rpc_node_password      = "<strong password>"
+adc_vm_size            = "Standard_D8s_v5"
+adc_zones              = ["1", "2"]
+vpx_image_version      = "141.73.49" # start below the 141.73.058 upgrade target
+nsip_public_ip_enabled = false       # NSIPs reachable via the bastion only
+
+# NetScaler Console agent (Console > Infrastructure > Agents > Set up agent)
+deploy_agent          = true
+agent_vm_size         = "Standard_D4s_v3"
+agent_admin_username  = "agentadmin"
+agent_admin_password  = "<12-72 chars, upper/lower/number/special>"
+agent_service_url     = "<tenant>.agent.adm.cloud.com"
+agent_activation_code = "<activation code>"
+
+# Power everything off at 18:00 Eastern (DST-aware)
+auto_shutdown_enabled  = true
+auto_shutdown_time     = "1800"
+auto_shutdown_timezone = "Eastern Standard Time"
