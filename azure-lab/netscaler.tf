@@ -95,8 +95,11 @@ locals {
 }
 
 # Node 0 is created first so it comes up as the initial primary.
+# deploy_netscalers = false skips both VPX VMs (e.g. while the Marketplace
+# image isn't available) but keeps their NICs, LB pool and the rest of the lab.
 module "vpx0" {
   source = "./modules/vpx"
+  count  = var.deploy_netscalers ? 1 : 0
 
   name                  = "${var.prefix}-vpx0"
   location              = data.azurerm_resource_group.lab.location
@@ -113,6 +116,10 @@ module "vpx0" {
   image_sku             = var.vpx_image_sku
   image_version         = var.vpx_image_version
 
+  auto_shutdown_enabled  = var.auto_shutdown_enabled
+  auto_shutdown_time     = var.auto_shutdown_time
+  auto_shutdown_timezone = var.auto_shutdown_timezone
+
   depends_on = [
     azurerm_subnet_network_security_group_association.management,
     azurerm_subnet_network_security_group_association.public,
@@ -125,6 +132,7 @@ module "vpx0" {
 # Node 1 joins afterwards as the secondary.
 module "vpx1" {
   source = "./modules/vpx"
+  count  = var.deploy_netscalers ? 1 : 0
 
   name                  = "${var.prefix}-vpx1"
   location              = data.azurerm_resource_group.lab.location
@@ -140,6 +148,10 @@ module "vpx1" {
   image_offer           = var.vpx_image_offer
   image_sku             = var.vpx_image_sku
   image_version         = var.vpx_image_version
+
+  auto_shutdown_enabled  = var.auto_shutdown_enabled
+  auto_shutdown_time     = var.auto_shutdown_time
+  auto_shutdown_timezone = var.auto_shutdown_timezone
 
   depends_on = [module.vpx0]
 }

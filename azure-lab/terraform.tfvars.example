@@ -10,7 +10,7 @@ controlling_cidrs = ["203.0.113.10/32"]
 alb_ports         = [80, 443]
 
 # Bastion
-bastion_vm_size = "Standard_B2s"
+bastion_vm_size = "Standard_D2als_v6"
 
 # Both keys are installed on every VM (bastion, VPX nsroot, agent). Paste key contents.
 ssh_public_keys = [
@@ -19,6 +19,7 @@ ssh_public_keys = [
 ]
 
 # NetScaler HA pair (3 NICs: management / public / private)
+deploy_netscalers      = true
 adc_admin_password     = "<strong password>"
 rpc_node_password      = "<strong password>"
 adc_vm_size            = "Standard_D8s_v5"
