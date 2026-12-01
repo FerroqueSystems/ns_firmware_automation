@@ -7,8 +7,8 @@
 
 resource "azurerm_public_ip" "alb" {
   name                = "${var.prefix}-pip-alb"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   allocation_method   = "Static"
   sku                 = "Standard"
   zones               = ["1", "2", "3"]
@@ -17,8 +17,8 @@ resource "azurerm_public_ip" "alb" {
 
 resource "azurerm_lb" "alb" {
   name                = "${var.prefix}-alb"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   sku                 = "Standard"
   tags                = var.tags
 

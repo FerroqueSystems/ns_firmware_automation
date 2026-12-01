@@ -1,13 +1,12 @@
-resource "azurerm_resource_group" "lab" {
-  name     = var.resource_group_name
-  location = var.location
-  tags     = var.tags
+# Created by bootstrap/bootstrap.sh (the pipeline identity is scoped to it).
+data "azurerm_resource_group" "lab" {
+  name = var.resource_group_name
 }
 
 resource "azurerm_virtual_network" "lab" {
   name                = "${var.prefix}-vnet"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   address_space       = [var.vnet_address_space]
   tags                = var.tags
 }
@@ -20,7 +19,7 @@ resource "azurerm_virtual_network" "lab" {
 
 resource "azurerm_subnet" "management" {
   name                            = "${var.prefix}-snet-mgmt"
-  resource_group_name             = azurerm_resource_group.lab.name
+  resource_group_name             = data.azurerm_resource_group.lab.name
   virtual_network_name            = azurerm_virtual_network.lab.name
   address_prefixes                = [var.management_subnet_prefix]
   default_outbound_access_enabled = false
@@ -28,7 +27,7 @@ resource "azurerm_subnet" "management" {
 
 resource "azurerm_subnet" "public" {
   name                            = "${var.prefix}-snet-public"
-  resource_group_name             = azurerm_resource_group.lab.name
+  resource_group_name             = data.azurerm_resource_group.lab.name
   virtual_network_name            = azurerm_virtual_network.lab.name
   address_prefixes                = [var.public_subnet_prefix]
   default_outbound_access_enabled = false
@@ -36,7 +35,7 @@ resource "azurerm_subnet" "public" {
 
 resource "azurerm_subnet" "private" {
   name                            = "${var.prefix}-snet-private"
-  resource_group_name             = azurerm_resource_group.lab.name
+  resource_group_name             = data.azurerm_resource_group.lab.name
   virtual_network_name            = azurerm_virtual_network.lab.name
   address_prefixes                = [var.private_subnet_prefix]
   default_outbound_access_enabled = false
@@ -49,8 +48,8 @@ resource "azurerm_subnet" "private" {
 
 resource "azurerm_public_ip" "nat" {
   name                = "${var.prefix}-pip-nat"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   allocation_method   = "Static"
   sku                 = "Standard"
   tags                = var.tags
@@ -58,8 +57,8 @@ resource "azurerm_public_ip" "nat" {
 
 resource "azurerm_nat_gateway" "lab" {
   name                    = "${var.prefix}-natgw"
-  location                = azurerm_resource_group.lab.location
-  resource_group_name     = azurerm_resource_group.lab.name
+  location                = data.azurerm_resource_group.lab.location
+  resource_group_name     = data.azurerm_resource_group.lab.name
   sku_name                = "Standard"
   idle_timeout_in_minutes = 4
   tags                    = var.tags
@@ -86,8 +85,8 @@ resource "azurerm_subnet_nat_gateway_association" "management" {
 # Management: only the bastion is reachable from outside, and only from your IP.
 resource "azurerm_network_security_group" "management" {
   name                = "${var.prefix}-nsg-mgmt"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   tags                = var.tags
 
   security_rule {
@@ -126,8 +125,8 @@ resource "azurerm_subnet_network_security_group_association" "management" {
 # Public (client/VIP): HTTP/HTTPS via the Azure LB, from your IP only.
 resource "azurerm_network_security_group" "public" {
   name                = "${var.prefix}-nsg-public"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   tags                = var.tags
 
   security_rule {
@@ -151,8 +150,8 @@ resource "azurerm_subnet_network_security_group_association" "public" {
 # Private (server/SNIP): VNet-internal only (defaults).
 resource "azurerm_network_security_group" "private" {
   name                = "${var.prefix}-nsg-private"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   tags                = var.tags
 }
 

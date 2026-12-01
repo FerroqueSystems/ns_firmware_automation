@@ -8,14 +8,8 @@ variable "subscription_id" {
   default     = null
 }
 
-variable "location" {
-  description = "Azure region. Must support availability zones."
-  type        = string
-  default     = "canadacentral"
-}
-
 variable "resource_group_name" {
-  description = "Resource group that will hold every lab resource."
+  description = "Existing resource group for the lab (created by bootstrap/bootstrap.sh)."
   type        = string
   default     = "rg-nsfw-lab"
 }

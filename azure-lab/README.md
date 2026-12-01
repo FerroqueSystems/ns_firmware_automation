@@ -97,9 +97,27 @@ env:
   TF_VAR_ssh_public_keys:       ${{ vars.SSH_PUBLIC_KEYS }}
 ```
 
-Running from Actions still needs a remote state backend and Azure OIDC login, which are not set up yet.
+## Pipeline (`.github/workflows/azure-lab.yml`)
+
+| Trigger | Runs |
+|---|---|
+| PR to `main` touching `azure-lab/**` | fmt, validate, plan (summary in the run page) |
+| Push to `main` | plan, then **apply**, which waits for approval on the `azure-lab` environment |
+| Manual run (from `main`) | `plan`, `apply` or `destroy`. Apply and destroy wait for approval |
+
+* **Azure login:** OIDC through the `github-ns-firmware-automation` app registration, which has Contributor on `rg-nsfw-lab` only.
+  There's no client secret. One-time setup is in [`bootstrap/bootstrap.sh`](../bootstrap/bootstrap.sh); run it from
+  Git Bash with `MSYS_NO_PATHCONV=1`.
+* **State:** `driftwoodtfstate/ns-firmware-lab/azure-lab.tfstate`, the shared lab state account, accessed with Entra ID auth only.
+* **Resource group:** `rg-nsfw-lab` is created by the bootstrap, not by Terraform. The pipeline identity can't create resource groups.
+* **Public repo:** the saved plan file is never uploaded as an artifact because it holds secrets in clear text. The gated job
+  re-plans and applies in the same job.
 
 ## Deploy
+
+Normally you deploy through the pipeline: merge to `main`, or run the workflow manually with `apply`, then approve.
+
+Locally you need `az login` and **Storage Blob Data Contributor** on the `ns-firmware-lab` container:
 
 ```bash
 cp terraform.tfvars.example terraform.tfvars   # fill in values

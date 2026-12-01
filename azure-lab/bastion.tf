@@ -6,8 +6,8 @@
 
 resource "azurerm_public_ip" "bastion" {
   name                = "${var.prefix}-pip-bastion"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   allocation_method   = "Static"
   sku                 = "Standard"
   tags                = var.tags
@@ -15,8 +15,8 @@ resource "azurerm_public_ip" "bastion" {
 
 resource "azurerm_network_interface" "bastion" {
   name                = "${var.prefix}-nic-bastion"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   tags                = var.tags
 
   ip_configuration {
@@ -31,8 +31,8 @@ resource "azurerm_network_interface" "bastion" {
 resource "azurerm_linux_virtual_machine" "bastion" {
   name                = "${var.prefix}-bastion"
   computer_name       = "${var.prefix}-bastion"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   size                = var.bastion_vm_size
   tags                = var.tags
 

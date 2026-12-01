@@ -3,8 +3,8 @@
 resource "azurerm_network_interface" "agent" {
   count               = var.deploy_agent ? 1 : 0
   name                = "${var.prefix}-nic-agent"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   tags                = var.tags
 
   ip_configuration {
@@ -19,8 +19,8 @@ resource "azurerm_linux_virtual_machine" "agent" {
   count               = var.deploy_agent ? 1 : 0
   name                = "${var.prefix}-agent"
   computer_name       = "${var.prefix}-agent"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   size                = var.agent_vm_size
   tags                = var.tags
 

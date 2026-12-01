@@ -10,7 +10,7 @@ locals {
 resource "azurerm_dev_test_global_vm_shutdown_schedule" "lab" {
   count              = var.auto_shutdown_enabled ? length(local.lab_vm_ids) : 0
   virtual_machine_id = local.lab_vm_ids[count.index]
-  location           = azurerm_resource_group.lab.location
+  location           = data.azurerm_resource_group.lab.location
   enabled            = true
 
   daily_recurrence_time = var.auto_shutdown_time

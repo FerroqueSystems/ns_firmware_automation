@@ -32,8 +32,8 @@ locals {
 resource "azurerm_public_ip" "nsip" {
   count               = var.nsip_public_ip_enabled ? 2 : 0
   name                = "${var.prefix}-pip-nsip-${count.index}"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   allocation_method   = "Static"
   sku                 = "Standard"
   zones               = [var.adc_zones[count.index]]
@@ -43,8 +43,8 @@ resource "azurerm_public_ip" "nsip" {
 resource "azurerm_network_interface" "adc_mgmt" {
   count               = 2
   name                = "${var.prefix}-nic-vpx${count.index}-mgmt"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   tags                = var.tags
 
   ip_configuration {
@@ -59,8 +59,8 @@ resource "azurerm_network_interface" "adc_mgmt" {
 resource "azurerm_network_interface" "adc_public" {
   count               = 2
   name                = "${var.prefix}-nic-vpx${count.index}-public"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   tags                = var.tags
 
   ip_configuration {
@@ -74,8 +74,8 @@ resource "azurerm_network_interface" "adc_public" {
 resource "azurerm_network_interface" "adc_private" {
   count               = 2
   name                = "${var.prefix}-nic-vpx${count.index}-private"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
+  location            = data.azurerm_resource_group.lab.location
+  resource_group_name = data.azurerm_resource_group.lab.name
   tags                = var.tags
 
   ip_configuration {
@@ -99,8 +99,8 @@ module "vpx0" {
   source = "./modules/vpx"
 
   name                  = "${var.prefix}-vpx0"
-  location              = azurerm_resource_group.lab.location
-  resource_group_name   = azurerm_resource_group.lab.name
+  location              = data.azurerm_resource_group.lab.location
+  resource_group_name   = data.azurerm_resource_group.lab.name
   zone                  = var.adc_zones[0]
   size                  = var.adc_vm_size
   tags                  = merge(var.tags, { ha_node = "0" })
@@ -127,8 +127,8 @@ module "vpx1" {
   source = "./modules/vpx"
 
   name                  = "${var.prefix}-vpx1"
-  location              = azurerm_resource_group.lab.location
-  resource_group_name   = azurerm_resource_group.lab.name
+  location              = data.azurerm_resource_group.lab.location
+  resource_group_name   = data.azurerm_resource_group.lab.name
   zone                  = var.adc_zones[1]
   size                  = var.adc_vm_size
   tags                  = merge(var.tags, { ha_node = "1" })
