@@ -31,10 +31,10 @@ and `deploy_adm_agent_on_existing_vnet`, and updated to current azurerm (v4) and
 | NetScaler VPX × 2 | `Standard_D8s_v5`, 3 NICs (management / public / private), zones 1 and 2, HA in INC mode |
 | Image | `citrix:netscalervpx-141:netscaler_141_byol_private:141.73.49` (BYOL, one build below the **141.73.058** upgrade target) |
 | Azure Load Balancer | Standard, zone-redundant public frontend, floating IP, TCP 9000 HA probe, rules for `alb_ports` (80/443) |
-| Bastion | Ubuntu 24.04, `Standard_B2s`, SSH keys only, in snet-mgmt |
+| Bastion | Ubuntu 24.04, `Standard_D2als_v6`, SSH keys only, in snet-mgmt |
 | Console agent | `netscaler_console_agent:netscaler_agent_service`, `Standard_D4s_v3`, no public IP, auto-registers on first boot |
 | NAT gateway | Explicit outbound for snet-mgmt. Default outbound access is disabled on every subnet |
-| Auto-shutdown | **Every VM** deallocates daily at **18:00 Eastern** (DST-aware) |
+| Auto-shutdown | **Every VM** deallocates daily at **18:00 Eastern** (DST-aware). Each VM has its own schedule |
 
 ### Firewalling
 
@@ -53,7 +53,7 @@ allowed by Azure's default rules. NSIPs and the agent have **no public IPs**. Yo
 |---|---|---|
 | 2 × D8s_v5 (VPX) | $0.856 | No |
 | D4s_v3 (agent) | $0.222 | No |
-| B2s (bastion) | $0.046 | No |
+| D2als_v6 (bastion) | $0.090 | No |
 | Standard LB (≤5 rules), NAT gateway, 3 × public IP, disks | ≈ $0.10 | **Yes**, about $70/month baseline |
 
 That works out to about **$1.12/hr** for compute. With the 18:00 auto-shutdown and roughly 9 h/day on weekdays, expect around

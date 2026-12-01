@@ -49,6 +49,8 @@ env:
   TF_VAR_controlling_cidrs: ${{ vars.CONTROLLING_CIDRS }}
   TF_VAR_ssh_public_keys: ${{ vars.SSH_PUBLIC_KEYS }}
   TF_VAR_agent_service_url: ${{ vars.AGENT_SERVICE_URL }}
+  # Repo variable DEPLOY_NETSCALERS=false skips the VPX VMs (defaults to true).
+  TF_VAR_deploy_netscalers: ${{ vars.DEPLOY_NETSCALERS || 'true' }}
   TF_VAR_adc_admin_password: ${{ secrets.ADC_ADMIN_PASSWORD }}
   TF_VAR_rpc_node_password: ${{ secrets.RPC_NODE_PASSWORD }}
   TF_VAR_agent_admin_password: ${{ secrets.AGENT_ADMIN_PASSWORD }}

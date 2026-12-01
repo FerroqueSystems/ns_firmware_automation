@@ -32,6 +32,18 @@ variable "network_interface_ids" {
 variable "image_offer" { type = string }
 variable "image_sku" { type = string }
 variable "image_version" { type = string }
+variable "auto_shutdown_enabled" {
+  type    = bool
+  default = true
+}
+variable "auto_shutdown_time" {
+  type    = string
+  default = "1800"
+}
+variable "auto_shutdown_timezone" {
+  type    = string
+  default = "Eastern Standard Time"
+}
 
 resource "azurerm_linux_virtual_machine" "this" {
   name                = var.name
@@ -84,6 +96,22 @@ resource "azurerm_linux_virtual_machine" "this" {
     # version or pre-boot config force a VM rebuild.
     ignore_changes = [source_image_reference, custom_data]
   }
+}
+
+resource "azurerm_dev_test_global_vm_shutdown_schedule" "this" {
+  count              = var.auto_shutdown_enabled ? 1 : 0
+  virtual_machine_id = azurerm_linux_virtual_machine.this.id
+  location           = var.location
+  enabled            = true
+
+  daily_recurrence_time = var.auto_shutdown_time
+  timezone              = var.auto_shutdown_timezone
+
+  notification_settings {
+    enabled = false
+  }
+
+  tags = var.tags
 }
 
 output "id" { value = azurerm_linux_virtual_machine.this.id }

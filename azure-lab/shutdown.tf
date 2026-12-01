@@ -1,15 +1,41 @@
+#############################################
+# Daily power-off (deallocate) of every lab VM at auto_shutdown_time
+# (default 18:00 Eastern, DST-aware).
+#
+# Each VM has its own schedule resource that depends only on that VM, so a
+# failure creating one VM never leaves the others running without a schedule.
+# The VPX schedules live in modules/vpx.
+#
+# Start again with: az vm start --ids $(terraform output -json vm_ids | jq -r '.[]')
+#############################################
+
 locals {
   lab_vm_ids = concat(
-    [module.vpx0.id, module.vpx1.id, azurerm_linux_virtual_machine.bastion.id],
+    [for m in concat(module.vpx0, module.vpx1) : m.id],
+    [azurerm_linux_virtual_machine.bastion.id],
     azurerm_linux_virtual_machine.agent[*].id,
   )
 }
 
-# Daily power-off (deallocate) of every lab VM, e.g. 18:00 Eastern.
-# Start again with: az vm start --ids $(terraform output -json vm_ids | jq -r '.[]')
-resource "azurerm_dev_test_global_vm_shutdown_schedule" "lab" {
-  count              = var.auto_shutdown_enabled ? length(local.lab_vm_ids) : 0
-  virtual_machine_id = local.lab_vm_ids[count.index]
+resource "azurerm_dev_test_global_vm_shutdown_schedule" "bastion" {
+  count              = var.auto_shutdown_enabled ? 1 : 0
+  virtual_machine_id = azurerm_linux_virtual_machine.bastion.id
+  location           = data.azurerm_resource_group.lab.location
+  enabled            = true
+
+  daily_recurrence_time = var.auto_shutdown_time
+  timezone              = var.auto_shutdown_timezone
+
+  notification_settings {
+    enabled = false
+  }
+
+  tags = var.tags
+}
+
+resource "azurerm_dev_test_global_vm_shutdown_schedule" "agent" {
+  count              = var.auto_shutdown_enabled && var.deploy_agent ? 1 : 0
+  virtual_machine_id = azurerm_linux_virtual_machine.agent[0].id
   location           = data.azurerm_resource_group.lab.location
   enabled            = true
 

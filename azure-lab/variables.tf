@@ -83,9 +83,9 @@ variable "nsip_public_ip_enabled" {
 #############################################
 
 variable "bastion_vm_size" {
-  description = "Ubuntu bastion size."
+  description = "Ubuntu bastion size. D-series: B-series capacity is unreliable in canadacentral and A-series isn't offered to this subscription. Gen2 required (Ubuntu 24.04 'server' image)."
   type        = string
-  default     = "Standard_B2s"
+  default     = "Standard_D2als_v6"
 }
 
 variable "bastion_admin_username" {
@@ -110,6 +110,12 @@ variable "ssh_public_keys" {
 #############################################
 # NetScaler VPX HA pair
 #############################################
+
+variable "deploy_netscalers" {
+  description = "Create the two VPX VMs. Set false to deploy the rest of the lab while the VPX Marketplace image is unavailable."
+  type        = bool
+  default     = true
+}
 
 variable "adc_admin_username" {
   description = "NetScaler admin user."
