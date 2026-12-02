@@ -12,13 +12,17 @@ data "terraform_remote_state" "lab" {
 locals {
   vip    = data.terraform_remote_state.lab.outputs.alb_public_ip
   web_ip = data.terraform_remote_state.lab.outputs.web_private_ips
+  # Console agent: receives AppFlow (logstream) and syslog for Console Service.
+  agent_ip = data.terraform_remote_state.lab.outputs.agent_private_ip
   web = {
     for i, ip in local.web_ip : "web${i}" => ip
   }
 }
 
+# Features used across this config (LB for Driftwood, AppFlow for Console analytics).
 resource "citrixadc_nsfeature" "lab" {
-  lb = true
+  lb      = true
+  appflow = true
 }
 
 resource "citrixadc_server" "web" {
@@ -75,27 +79,6 @@ resource "citrixadc_lbvserver" "driftwood_http" {
 resource "citrixadc_lbvserver_servicegroup_binding" "driftwood_http" {
   name             = citrixadc_lbvserver.driftwood_http.name
   servicegroupname = citrixadc_servicegroup.driftwood_http.servicegroupname
-}
-
-# Save the running config (the primary propagates it to the secondary).
-# The timestamp only changes when the config above does, so a no-op apply
-# doesn't save again.
-resource "citrixadc_nsconfig_save" "lab" {
-  all = true
-  timestamp = sha1(jsonencode({
-    vip     = local.vip
-    web     = local.web
-    monitor = citrixadc_lbmonitor.driftwood_http
-    sg      = citrixadc_servicegroup.driftwood_http
-    vserver = citrixadc_lbvserver.driftwood_http
-    members = keys(citrixadc_servicegroup_servicegroupmember_binding.web)
-    bound   = citrixadc_lbvserver_servicegroup_binding.driftwood_http.id
-  }))
-
-  concurrent_save_ok       = true
-  concurrent_save_retries  = 3
-  concurrent_save_interval = "10s"
-  concurrent_save_timeout  = "5m"
 }
 
 output "driftwood_url" {
