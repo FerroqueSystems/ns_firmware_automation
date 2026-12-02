@@ -1,0 +1,30 @@
+#cloud-config
+# Driftwood Ale Works backend: Apache serving azure-lab/web/site, pulled from
+# this repo at first boot. Re-run /usr/local/sbin/driftwood-sync to republish.
+package_update: true
+packages: [apache2, git, rsync]
+
+write_files:
+  - path: /etc/apache2/sites-available/driftwood.conf
+    content: |
+      ${indent(6, apache_conf)}
+  - path: /usr/local/sbin/driftwood-sync
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      # Publish the Driftwood site from the lab repo to /var/www/driftwood.
+      set -eu
+      src=$(mktemp -d)
+      trap 'rm -rf "$src"' EXIT
+      git clone --quiet --depth 1 --filter=blob:none --sparse --branch "${content_ref}" "${content_repo}" "$src"
+      git -C "$src" sparse-checkout set azure-lab/web/site
+      mkdir -p /var/www/driftwood
+      rsync -a --delete "$src/azure-lab/web/site/" /var/www/driftwood/
+
+runcmd:
+  - /usr/local/sbin/driftwood-sync
+  - a2enmod headers rewrite remoteip
+  - a2dissite 000-default
+  - a2ensite driftwood
+  - sed -i -e 's/^ServerTokens .*/ServerTokens Prod/' -e 's/^ServerSignature .*/ServerSignature Off/' /etc/apache2/conf-available/security.conf
+  - systemctl restart apache2

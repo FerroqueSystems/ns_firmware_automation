@@ -20,9 +20,11 @@ and `deploy_adm_agent_on_existing_vnet`, and updated to current azurerm (v4) and
   │ VNet 10.20.0.0/16   │                           │                             │
   │  snet-public  10.20.2.0/24 ── VIP (= ALB IP), SNIP .10 / .11                  │
   │  snet-mgmt    10.20.1.0/24 ── NSIP .10 / .11, agent .20, bastion .30 ── NAT GW ─► Internet
-  │  snet-private 10.20.3.0/24 ── SNIP .10 / .11 (backend servers go here)        │
+  │  snet-private 10.20.3.0/24 ── SNIP .10 / .11, web0 .20, web1 .21 ──── NAT GW ─► Internet
   │                                                                               │
   │        vpx0 (zone 1, initial primary) ◄── HA-INC ──► vpx1 (zone 2, secondary) │
+  │                 │ LB vserver on the VIP, round robin, HTTP 80                 │
+  │                 └────────────► web0 (zone 1) / web1 (zone 2), Apache          │
   └───────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -33,7 +35,8 @@ and `deploy_adm_agent_on_existing_vnet`, and updated to current azurerm (v4) and
 | Azure Load Balancer | Standard, zone-redundant public frontend, floating IP, TCP 9000 HA probe, rules for `alb_ports` (80/443) |
 | Bastion | Ubuntu 24.04, `Standard_D2als_v6`, SSH keys only, in snet-mgmt |
 | Console agent | `netscaler_console_agent:netscaler_agent_service`, `Standard_D4s_v3`, no public IP, auto-registers on first boot |
-| NAT gateway | Explicit outbound for snet-mgmt. Default outbound access is disabled on every subnet |
+| Web servers × 2 | Ubuntu 24.04 **minimal**, `Standard_D2als_v6`, zones 1 and 2, Apache serving the Driftwood Ale Works site (`web/site`), no public IPs |
+| NAT gateway | Explicit outbound for snet-mgmt and snet-private (apt and git on the web servers). Default outbound access is disabled on every subnet |
 | Auto-shutdown | **Every VM** deallocates daily at **18:00 Eastern** (DST-aware). Each VM has its own schedule |
 
 ### Firewalling
@@ -42,7 +45,7 @@ and `deploy_adm_agent_on_existing_vnet`, and updated to current azurerm (v4) and
 |---|---|
 | `nsg-mgmt` | TCP 22 to the bastion (10.20.1.30) from `controlling_cidrs` only. Optionally 22/443 to NSIPs (`nsip_public_ip_enabled`) |
 | `nsg-public` | TCP `alb_ports` from `controlling_cidrs` only (traffic reaching the VIP through the ALB) |
-| `nsg-private` | Nothing |
+| `nsg-private` | Nothing. Inside the VNet, the web servers accept only TCP 80 from the NetScaler SNIPs (10.20.3.10/.11) and TCP 22 from the bastion |
 
 VNet-internal traffic (HA heartbeats/sync, agent ↔ NSIP, bastion → NSIP) and Azure LB health probes are
 allowed by Azure's default rules. NSIPs and the agent have **no public IPs**. You manage them through the bastion.
@@ -54,10 +57,11 @@ allowed by Azure's default rules. NSIPs and the agent have **no public IPs**. Yo
 | 2 × D8s_v5 (VPX) | $0.856 | No |
 | D4s_v3 (agent) | $0.222 | No |
 | D2als_v6 (bastion) | $0.090 | No |
-| Standard LB (≤5 rules), NAT gateway, 3 × public IP, disks | ≈ $0.10 | **Yes**, about $70/month baseline |
+| 2 × D2als_v6 (web servers) | $0.180 | No |
+| Standard LB (≤5 rules), NAT gateway, 3 × public IP, disks | ≈ $0.10 | **Yes**, about $75/month baseline |
 
-That works out to about **$1.12/hr** for compute. With the 18:00 auto-shutdown and roughly 9 h/day on weekdays, expect around
-$290/month all-in. Run `terraform destroy` between test cycles to drop it to $0.
+That works out to about **$1.30/hr** for compute. With the 18:00 auto-shutdown and roughly 9 h/day on weekdays, expect around
+$330/month all-in. Run `terraform destroy` between test cycles to drop it to $0.
 
 ## Prerequisites
 
@@ -135,11 +139,15 @@ the agent to show as **Up** in Console.
    <https://localhost:8443> (vpx0) and <https://localhost:8444> (vpx1).
 2. Check HA from the bastion: `ssh nsroot@10.20.1.10 "show ha node"`. vpx0 should be Primary and vpx1
    Secondary, with INC ENABLED on both.
-3. Check the ALB: the probe only succeeds on the primary. Once you configure an LB or CS vserver on the VIP
-   (the `alb_public_ip` output), `curl http://<alb_public_ip>` from your IP reaches it.
-4. In Console, go to **Infrastructure > Instances > NetScaler > Add**. Add `10.20.1.10` and `10.20.1.11` through the new
+3. Load-balance the Driftwood site. Run `terraform output -raw netscaler_lb_config` and paste the commands into
+   the **primary** CLI (`ssh nsroot@10.20.1.10` from the bastion). HA propagation copies the config to the secondary.
+   It adds both web servers to a service group with an HTTP monitor and an HTTP round-robin LB vserver on the VIP.
+4. Check the site from your IP: `curl -sI http://<alb_public_ip>/ | grep -i x-served-by`. Repeat it and the
+   header alternates between `nsfw-lab-web0` and `nsfw-lab-web1`. The ALB probe only succeeds on the primary, so
+   traffic always enters through the active node.
+5. In Console, go to **Infrastructure > Instances > NetScaler > Add**. Add `10.20.1.10` and `10.20.1.11` through the new
    agent. Console discovers them as an HA pair.
-5. Upload the 14.1-73.58 build to Console, ready for the upgrade job.
+6. Upload the 14.1-73.58 build to Console, ready for the upgrade job.
 
 ## Start / stop
 

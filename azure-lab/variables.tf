@@ -170,6 +170,34 @@ variable "vpx_image_version" {
 }
 
 #############################################
+# Backend web servers (Driftwood Ale Works on Apache)
+#############################################
+
+variable "deploy_web_servers" {
+  description = "Create the two Ubuntu/Apache backend VMs in snet-private (10.20.3.20 and .21)."
+  type        = bool
+  default     = true
+}
+
+variable "web_vm_size" {
+  description = "Web server size. D2als_v6 for the same reasons as the bastion (B-series capacity, no A-series)."
+  type        = string
+  default     = "Standard_D2als_v6"
+}
+
+variable "web_content_repo" {
+  description = "Public Git repo the web servers pull azure-lab/web/site from at first boot."
+  type        = string
+  default     = "https://github.com/FerroqueSystems/ns_firmware_automation.git"
+}
+
+variable "web_content_ref" {
+  description = "Branch or tag of web_content_repo to publish."
+  type        = string
+  default     = "main"
+}
+
+#############################################
 # NetScaler Console agent
 #############################################
 

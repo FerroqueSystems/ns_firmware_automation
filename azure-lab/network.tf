@@ -147,12 +147,58 @@ resource "azurerm_subnet_network_security_group_association" "public" {
   network_security_group_id = azurerm_network_security_group.public.id
 }
 
-# Private (server/SNIP): VNet-internal only (defaults).
+# Private (server/SNIP): VNet-internal only (defaults). The web servers are
+# narrower still: HTTP from the NetScaler SNIPs and SSH from the bastion.
 resource "azurerm_network_security_group" "private" {
   name                = "${var.prefix}-nsg-private"
   location            = data.azurerm_resource_group.lab.location
   resource_group_name = data.azurerm_resource_group.lab.name
   tags                = var.tags
+
+  dynamic "security_rule" {
+    for_each = var.deploy_web_servers ? [1] : []
+    content {
+      name                         = "allow-http-to-web-from-snips"
+      priority                     = 1000
+      direction                    = "Inbound"
+      access                       = "Allow"
+      protocol                     = "Tcp"
+      source_port_range            = "*"
+      destination_port_range       = "80"
+      source_address_prefixes      = local.private_ip
+      destination_address_prefixes = local.web_ip
+    }
+  }
+
+  dynamic "security_rule" {
+    for_each = var.deploy_web_servers ? [1] : []
+    content {
+      name                         = "allow-ssh-to-web-from-bastion"
+      priority                     = 1010
+      direction                    = "Inbound"
+      access                       = "Allow"
+      protocol                     = "Tcp"
+      source_port_range            = "*"
+      destination_port_range       = "22"
+      source_address_prefix        = local.bastion_ip
+      destination_address_prefixes = local.web_ip
+    }
+  }
+
+  dynamic "security_rule" {
+    for_each = var.deploy_web_servers ? [1] : []
+    content {
+      name                         = "deny-other-vnet-to-web"
+      priority                     = 4000
+      direction                    = "Inbound"
+      access                       = "Deny"
+      protocol                     = "*"
+      source_port_range            = "*"
+      destination_port_range       = "*"
+      source_address_prefix        = "VirtualNetwork"
+      destination_address_prefixes = local.web_ip
+    }
+  }
 }
 
 resource "azurerm_subnet_network_security_group_association" "private" {

@@ -43,3 +43,16 @@ output "vm_ids" {
   description = "All lab VM IDs (for az vm start/deallocate --ids)."
   value       = local.lab_vm_ids
 }
+
+output "web_private_ips" {
+  description = "Backend web servers [web0 (zone 1), web1 (zone 2)]. SSH to them from the bastion."
+  value       = var.deploy_web_servers ? local.web_ip : []
+}
+
+output "netscaler_lb_config" {
+  description = "NetScaler CLI for the Driftwood LB vserver on the VIP. Paste it on the primary."
+  value = var.deploy_web_servers ? templatefile("${path.module}/netscaler/driftwood-lb.conf.tftpl", {
+    web_ip = local.web_ip
+    vip    = azurerm_public_ip.alb.ip_address
+  }) : null
+}

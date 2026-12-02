@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driftwood Ale Works | Same recipe. Every batch. Zero drift.</title>
+  <meta name="description" content="Driftwood Ale Works is a fictional Milwaukee brewery that runs its Citrix DaaS desktops the way it runs its brewhouse: one recipe, in code, poured the same way every time.">
+  <meta property="og:title" content="Driftwood Ale Works">
+  <meta property="og:description" content="Same recipe. Every batch. Zero drift. A fictional brewery behind a real GitOps demo.">
+  <meta property="og:image" content="https://driftwoodaleworks.com/img/og-card.png">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#3b2416">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="notice" role="note">
+    Driftwood Ale Works is a fictional brewery, made up for a Citrix DaaS automation demo. There's no beer for sale here. <a href="/about">About this site</a>
+  </div>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <img src="/img/logo.webp" alt="" width="44" height="44">
+        <span>Driftwood<small>Ale Works · Milwaukee</small></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/" aria-current="page">Home</a>
+        <a href="/crew">The crew</a>
+        <a href="/how-we-brew">How we brew</a>
+        <a href="/about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="hero">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow">Ale Works · Milwaukee</p>
+          <h1>Driftwood Ale Works</h1>
+          <p class="tagline">Same recipe. Every batch. Zero drift.</p>
+          <p class="lede">We run our desktops the way we run the brewhouse. The recipe is written down, every change gets tasted before it ships, and every batch comes out the same as the last one.</p>
+          <div class="btn-row">
+            <a class="btn" href="/how-we-brew">How we brew</a>
+            <a class="btn ghost" href="/crew">Meet the crew</a>
+          </div>
+        </div>
+        <img class="hero-art" src="/img/logo.webp" alt="Driftwood Ale Works logo: a round cream coaster with a forked line mark, reading Driftwood, Ale Works, Milwaukee" width="480" height="480">
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Drift is the villain</p>
+          <h2>In beer and in infrastructure</h2>
+          <p>In the brewhouse, drift is a batch that tastes a little different from the last one, and nobody can say why. In IT, it's the server someone fixed by hand late one night and never wrote down.</p>
+          <p>Marcus, our Head Brewmaster, had one requirement when we rebuilt our desktop platform:</p>
+          <ul class="list-check">
+            <li>A repeatable, well-documented way to run the environment</li>
+            <li>The environment is defined in code, not in anyone's memory</li>
+            <li>Changes go through review and a pipeline, never one-off clicks</li>
+          </ul>
+          <p>The crew designed a platform that does all three.</p>
+        </div>
+        <img class="art" src="/img/marcus-requirement.webp" alt="Illustration of Marcus Reyes, Head Brewmaster, arms crossed in a leather apron" width="480" height="720" loading="lazy">
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">A platform, not a pile of scripts</p>
+          <h2>What "zero drift" means here</h2>
+        </div>
+        <div class="grid two">
+          <div class="card"><span class="num">01</span><h3>Documented</h3><p>The repository explains itself. Anyone on the crew can read how the environment is built.</p></div>
+          <div class="card"><span class="num">02</span><h3>Controlled</h3><p>Every change is a pull request, reviewed, and gated before it reaches production.</p></div>
+          <div class="card"><span class="num">03</span><h3>Repeatable</h3><p>The same result in every environment, every time, because the same code builds all of them.</p></div>
+          <div class="card"><span class="num">04</span><h3>Owned by a team</h3><p>Nothing depends on one person remembering how it was done.</p></div>
+        </div>
+        <div class="btn-row"><a class="btn ghost" href="/how-we-brew">See how it's built</a></div>
+      </div>
+    </section>
+
+    <section class="toast">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">From the CEO</p>
+          <h2>Congratulations, team</h2>
+          <blockquote>Huge thanks to Marcus, Priya, Jamal, Sam, and Ellie for turning "repeatable and documented" into a platform we're actually proud to run. Well done, crew.</blockquote>
+          <cite>Richard Faulkner, CEO, Driftwood Ale Works</cite>
+        </div>
+        <img class="art" src="/img/ceo-toast.webp" alt="Illustration of Richard Faulkner raising a pint of amber ale beside the Driftwood logo" width="720" height="710" loading="lazy">
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <p><strong>Driftwood Ale Works</strong> is a fictional company. It's the cast of a live Citrix DaaS demo built by <a href="https://ferroquesystems.com/">Ferroque Systems</a>. We don't brew, sell or ship beer, and there's no taproom to visit.</p>
+        <p class="fine">Characters and illustrations are made up. Any resemblance to a real brewery is a coincidence.</p>
+      </div>
+      <div>
+        <p><a href="/about">About this site</a></p>
+        <p><a href="https://github.com/FerroqueSystems/driftwood-ale-works-daas">The demo repository on GitHub</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
