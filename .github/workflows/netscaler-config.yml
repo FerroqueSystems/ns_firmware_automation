@@ -1,0 +1,181 @@
+# NetScaler configuration (netscaler-config/), applied through NetScaler Console Service.
+#
+#   pull_request -> validate + plan (same-repo PRs only)
+#   push to main -> validate + plan -> apply (waits for "azure-lab" environment approval)
+#   manual run   -> plan | apply | destroy (apply/destroy wait for approval; run from main)
+#
+# The NSIPs are private. The citrixadc provider logs in to Console Service with
+# an API client, and Console relays each NITRO call through the lab's agent.
+# Each job first asks Console which node is the HA primary and targets it.
+name: netscaler-config
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "netscaler-config/**"
+      - ".github/workflows/netscaler-config.yml"
+  push:
+    branches: [main]
+    paths:
+      - "netscaler-config/**"
+      - ".github/workflows/netscaler-config.yml"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to run"
+        type: choice
+        options: [plan, apply, destroy]
+        default: plan
+
+permissions:
+  contents: read
+  id-token: write
+
+# Shares the lock with azure-lab so infra and NetScaler config never run at once.
+concurrency:
+  group: azure-lab
+  cancel-in-progress: false
+
+env:
+  TF_VERSION: "1.16.6"
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  CONSOLE_URL: ${{ vars.CONSOLE_URL || 'https://adm.cloud.com' }}
+  CONSOLE_CLIENT_ID: ${{ vars.CONSOLE_CLIENT_ID }}
+  CONSOLE_CLIENT_SECRET: ${{ secrets.CONSOLE_CLIENT_SECRET }}
+  TF_VAR_console_url: ${{ vars.CONSOLE_URL || 'https://adm.cloud.com' }}
+  TF_VAR_console_client_id: ${{ vars.CONSOLE_CLIENT_ID }}
+  TF_VAR_console_client_secret: ${{ secrets.CONSOLE_CLIENT_SECRET }}
+
+defaults:
+  run:
+    working-directory: netscaler-config
+
+jobs:
+  validate:
+    name: Format and validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - run: terraform fmt -check -recursive -diff
+      - run: terraform init -backend=false
+      - run: terraform validate
+
+  plan:
+    name: Plan
+    needs: validate
+    # Fork PRs never receive secrets or an OIDC token; skip rather than fail.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Find the HA primary through Console
+        run: |
+          set -euo pipefail
+          terraform -chdir=../azure-lab init -no-color >/dev/null
+          mapfile -t nsips < <(terraform -chdir=../azure-lab output -json nsip_private | jq -r '.[]')
+          primary=$(bash find-ha-primary.sh "${nsips[@]}")
+          echo "TF_VAR_ns_primary_ip=$primary" >> "$GITHUB_ENV"
+
+      - name: terraform init
+        run: terraform init
+
+      - name: terraform plan
+        run: |
+          set -euo pipefail
+          DESTROY=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.action }}" = "destroy" ]; then
+            DESTROY="-destroy"
+          fi
+          terraform plan $DESTROY -out=tfplan -no-color | tee plan.txt
+          {
+            echo "### NetScaler plan (primary: $TF_VAR_ns_primary_ip)"
+            echo '```'
+            grep -E '^\s+# |^Plan:|^No changes' plan.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    name: Apply
+    needs: plan
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.action == 'apply')
+    runs-on: ubuntu-latest
+    environment: azure-lab
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      # Looked up again: a failover may have happened while waiting for approval.
+      - name: Find the HA primary through Console
+        run: |
+          set -euo pipefail
+          terraform -chdir=../azure-lab init -no-color >/dev/null
+          mapfile -t nsips < <(terraform -chdir=../azure-lab output -json nsip_private | jq -r '.[]')
+          primary=$(bash find-ha-primary.sh "${nsips[@]}")
+          echo "TF_VAR_ns_primary_ip=$primary" >> "$GITHUB_ENV"
+
+      - name: terraform init
+        run: terraform init
+
+      - name: terraform apply
+        run: |
+          set -euo pipefail
+          terraform plan -out=tfplan -no-color
+          terraform apply -no-color tfplan
+          {
+            echo '### NetScaler outputs'
+            echo '```'
+            terraform output -no-color
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  destroy:
+    name: Destroy
+    needs: plan
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'destroy'
+    runs-on: ubuntu-latest
+    environment: azure-lab
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Find the HA primary through Console
+        run: |
+          set -euo pipefail
+          terraform -chdir=../azure-lab init -no-color >/dev/null
+          mapfile -t nsips < <(terraform -chdir=../azure-lab output -json nsip_private | jq -r '.[]')
+          primary=$(bash find-ha-primary.sh "${nsips[@]}")
+          echo "TF_VAR_ns_primary_ip=$primary" >> "$GITHUB_ENV"
+
+      - name: terraform init
+        run: terraform init
+
+      - name: terraform destroy
+        run: terraform destroy -auto-approve -no-color

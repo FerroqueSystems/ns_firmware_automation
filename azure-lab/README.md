@@ -157,14 +157,13 @@ the agent to show as **Up** in Console.
    <https://localhost:8443> (vpx0) and <https://localhost:8444> (vpx1).
 2. Check HA from the bastion: `ssh nsroot@10.20.1.10 "show ha node"`. vpx0 should be Primary and vpx1
    Secondary, with INC ENABLED on both.
-3. Load-balance the Driftwood site. Run `terraform output -raw netscaler_lb_config` and paste the commands into
-   the **primary** CLI (`ssh nsroot@10.20.1.10` from the bastion). HA propagation copies the config to the secondary.
-   It adds both web servers to a service group with an HTTP monitor and an HTTP round-robin LB vserver on the VIP.
-4. Check the site from your IP: `curl -sI http://<alb_public_ip>/ | grep -i x-served-by`. Repeat it and the
+3. In Console, go to **Infrastructure > Instances > NetScaler > Add**. Add `10.20.1.10` and `10.20.1.11` through the new
+   agent. Console discovers them as an HA pair.
+4. Apply the NetScaler configuration: the Driftwood LB vserver on the VIP, round robin across both web servers.
+   It's Terraform in [`netscaler-config/`](../netscaler-config/README.md), applied through Console by its own workflow.
+5. Check the site from your IP: `curl -sI http://<alb_public_ip>/ | grep -i x-served-by`. Repeat it and the
    header alternates between `nsfw-lab-web0` and `nsfw-lab-web1`. The ALB probe only succeeds on the primary, so
    traffic always enters through the active node.
-5. In Console, go to **Infrastructure > Instances > NetScaler > Add**. Add `10.20.1.10` and `10.20.1.11` through the new
-   agent. Console discovers them as an HA pair.
 6. Upload the 14.1-73.58 build to Console, ready for the upgrade job.
 
 ## Start / stop
