@@ -1,0 +1,50 @@
+# Driftwood Ale Works, served behind the NetScaler HA pair.
+# Mirrors site/staticwebapp.config.json in FerroqueSystems/driftwood-ale-works-web
+# (headers, caching, 404 page, extensionless URLs, no trailing slashes).
+<VirtualHost *:80>
+    ServerName driftwood.lab
+    DocumentRoot /var/www/driftwood
+
+    <Directory /var/www/driftwood>
+        Options -Indexes -MultiViews
+        AllowOverride None
+        Require all granted
+    </Directory>
+
+    # The NetScaler service group inserts X-Forwarded-For; log the real client,
+    # trusting the header only from the SNIPs.
+    RemoteIPHeader X-Forwarded-For
+    RemoteIPInternalProxy ${snips}
+
+    # trailingSlash "never": /about/ -> /about. DirectorySlash Off stops
+    # mod_dir redirecting back the other way.
+    DirectorySlash Off
+    RewriteEngine On
+    RewriteCond %%{REQUEST_URI} ^(.+)/$
+    RewriteRule ^ %1 [R=301,L]
+    # Extensionless pages: /about serves about.html.
+    RewriteCond %%{DOCUMENT_ROOT}%%{REQUEST_URI}.html -f
+    RewriteRule ^/(.+)$ /$1.html [L]
+
+    ErrorDocument 404 /404.html
+    AddType image/webp .webp
+
+    Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Header always set Strict-Transport-Security "max-age=31536000"
+    # Which backend answered: shows the NetScaler load balancing in the demo.
+    Header always set X-Served-By "${hostname}"
+
+    <LocationMatch "^/img/">
+        Header set Cache-Control "public, max-age=604800"
+    </LocationMatch>
+    <LocationMatch "^/css/">
+        Header set Cache-Control "public, max-age=3600"
+    </LocationMatch>
+
+    LogFormat "%a %l %u %t \"%r\" %>s %O \"%%{Referer}i\" \"%%{User-Agent}i\"" driftwood
+    ErrorLog $${APACHE_LOG_DIR}/driftwood-error.log
+    CustomLog $${APACHE_LOG_DIR}/driftwood-access.log driftwood
+</VirtualHost>

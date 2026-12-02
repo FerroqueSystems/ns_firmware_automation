@@ -1,0 +1,188 @@
+/* Driftwood Ale Works - one stylesheet, no build step. */
+
+:root {
+  --cream: #f6eedc;
+  --paper: #fbf7ee;
+  --ink: #2a1a10;
+  --ink-soft: #5a4433;
+  --brown: #3b2416;
+  --brown-2: #4a2e1c;
+  --amber: #a8711c;
+  --amber-bright: #d9a441;
+  --line: #e2d4b8;
+  --notice-bg: #3b2416;
+  --notice-fg: #f6eedc;
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --wrap: 72rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --radius: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 var(--sans);
+}
+
+img { max-width: 100%; height: auto; display: block; }
+
+a { color: var(--amber); text-underline-offset: 0.2em; }
+a:hover { color: var(--brown); }
+
+:focus-visible { outline: 3px solid var(--amber-bright); outline-offset: 3px; border-radius: 4px; }
+
+h1, h2, h3 { font-family: var(--serif); line-height: 1.15; color: var(--brown); margin: 0 0 0.5em; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.7rem, 3.5vw, 2.4rem); }
+h3 { font-size: 1.3rem; }
+p { margin: 0 0 1em; }
+
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--paper); padding: 0.5rem 1rem; z-index: 10; }
+
+.eyebrow {
+  font: 700 0.78rem/1 var(--sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin: 0 0 0.9rem;
+}
+
+/* Fictional-company notice: on every page, above the header. */
+.notice {
+  background: var(--notice-bg);
+  color: var(--notice-fg);
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 0.55rem var(--gutter);
+}
+.notice a { color: var(--amber-bright); }
+
+/* Header */
+.site-header { border-bottom: 1px solid var(--line); background: var(--paper); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.75rem; padding-bottom: 0.75rem; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--brown); }
+.brand img { width: 44px; height: 44px; }
+.brand span { font: 800 1.05rem/1.1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+.brand small { display: block; font-weight: 500; font-size: 0.68rem; letter-spacing: 0.2em; color: var(--amber); }
+
+.nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+.nav a {
+  text-decoration: none; color: var(--ink-soft); font-weight: 600; font-size: 0.95rem;
+  padding: 0.45rem 0.8rem; border-radius: 999px;
+}
+.nav a:hover { background: var(--cream); color: var(--brown); }
+.nav a[aria-current="page"] { background: var(--brown); color: var(--cream); }
+
+/* Hero */
+.hero { background: var(--cream); border-bottom: 1px solid var(--line); }
+.hero .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 2rem; align-items: center; padding-top: clamp(2.5rem, 6vw, 5rem); padding-bottom: clamp(2.5rem, 6vw, 5rem); }
+.hero .lede { font-size: 1.2rem; color: var(--ink-soft); max-width: 36rem; }
+.hero-art { justify-self: center; width: min(100%, 380px); }
+.tagline { font-family: var(--serif); font-style: italic; font-size: clamp(1.25rem, 2.4vw, 1.6rem); color: var(--amber); margin-bottom: 1.25rem; }
+
+.btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.btn {
+  display: inline-block; text-decoration: none; font-weight: 700; font-size: 0.98rem;
+  padding: 0.75rem 1.3rem; border-radius: 999px; border: 2px solid var(--brown);
+  background: var(--brown); color: var(--cream);
+}
+.btn:hover { background: var(--brown-2); color: var(--cream); }
+.btn.ghost { background: transparent; color: var(--brown); }
+.btn.ghost:hover { background: var(--brown); color: var(--cream); }
+
+/* Sections */
+section { padding: clamp(2.75rem, 6vw, 4.5rem) 0; }
+section + section { border-top: 1px solid var(--line); }
+.section-head { max-width: 44rem; margin-bottom: 2rem; }
+.section-head p { color: var(--ink-soft); font-size: 1.1rem; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.split.flip > :first-child { order: 2; }
+.split .art { justify-self: center; max-width: 360px; }
+
+/* Cards */
+.grid { display: grid; gap: 1.25rem; }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+.grid.two { grid-template-columns: repeat(2, 1fr); }
+.card {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.5rem;
+}
+.card h3 { margin-bottom: 0.4em; }
+.card p:last-child { margin-bottom: 0; }
+.num { font: 800 0.85rem/1 var(--sans); color: var(--amber); letter-spacing: 0.12em; display: block; margin-bottom: 0.6rem; }
+
+/* Crew */
+.crew { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.25rem; }
+@media (min-width: 64rem) {
+  .crew { grid-template-columns: repeat(5, 1fr); gap: 1rem; }
+  .crew-card .portrait { height: 17rem; padding: 1rem 0.75rem 0; }
+  .crew-card .body { padding: 1.1rem 1rem 1.3rem; }
+}
+.crew-card { background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+.crew-card .portrait { background: radial-gradient(circle at 50% 70%, #ead9b6 0%, var(--cream) 70%); padding: 1.25rem 1.25rem 0; height: 21rem; display: flex; align-items: flex-end; justify-content: center; }
+.crew-card .portrait img { max-height: 100%; width: auto; }
+.crew-card .body { background: #fff; padding: 1.25rem 1.4rem 1.5rem; border-top: 1px solid var(--line); flex: 1; }
+.crew-card h3 { margin-bottom: 0.15em; }
+.role { font-weight: 700; font-size: 0.9rem; color: var(--amber); margin-bottom: 0.7rem; }
+.role span { color: var(--ink-soft); font-weight: 600; }
+.crew-card blockquote { margin: 0; font-family: var(--serif); font-style: italic; color: var(--ink-soft); }
+
+/* Comparison table */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.compare .card ul { margin: 0; padding-left: 1.2rem; }
+.compare .card li { margin-bottom: 0.45rem; }
+.compare .bad { background: var(--paper); }
+.compare .bad h3 { color: var(--ink-soft); }
+.compare .good { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) inset; }
+
+/* Environments strip */
+.envs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; text-align: center; }
+.envs .stat { font: 800 3.2rem/1 var(--serif); color: var(--brown); display: block; margin-bottom: 0.35rem; }
+.envs .label { font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.85rem; color: var(--amber); }
+
+/* CEO toast */
+.toast { background: var(--brown); color: var(--cream); }
+.toast h2 { color: var(--cream); }
+.toast .eyebrow { color: var(--amber-bright); }
+.toast blockquote { margin: 0 0 1rem; font: italic 1.3rem/1.55 var(--serif); }
+.toast cite { font-style: normal; font-weight: 700; color: var(--amber-bright); }
+.toast + section { border-top: 0; }
+
+.list-check { list-style: none; padding: 0; margin: 0; }
+.list-check li { padding-left: 1.8rem; position: relative; margin-bottom: 0.7rem; }
+.list-check li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 3px solid var(--amber); }
+
+/* Footer */
+.site-footer { background: var(--brown); color: var(--cream); padding: 2.5rem 0; font-size: 0.95rem; }
+.site-footer a { color: var(--amber-bright); }
+.site-footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; }
+.site-footer p { margin-bottom: 0.6rem; opacity: 0.92; }
+.site-footer .fine { font-size: 0.85rem; opacity: 0.75; }
+
+@media (max-width: 52rem) {
+  .hero .wrap, .split, .compare, .site-footer .wrap { grid-template-columns: 1fr; }
+  .split.flip > :first-child { order: 0; }
+  .hero-art { width: min(70%, 300px); }
+  .grid.three, .grid.two { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 34rem) {
+  .envs { grid-template-columns: 1fr; }
+  .brand small { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .nav a { transition: background-color 0.15s ease, color 0.15s ease; }
+}

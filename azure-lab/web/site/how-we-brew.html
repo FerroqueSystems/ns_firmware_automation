@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How we brew | Driftwood Ale Works</title>
+  <meta name="description" content="How Driftwood's Citrix DaaS platform is built: GitOps, Terraform, three environments, a 30-day rebuild and human approval gates.">
+  <meta property="og:title" content="How we brew | Driftwood Ale Works">
+  <meta property="og:image" content="https://driftwoodaleworks.com/img/og-card.png">
+  <meta name="theme-color" content="#3b2416">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="notice" role="note">
+    Driftwood Ale Works is a fictional brewery, made up for a Citrix DaaS automation demo. There's no beer for sale here. <a href="/about">About this site</a>
+  </div>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <img src="/img/logo.webp" alt="" width="44" height="44">
+        <span>Driftwood<small>Ale Works · Milwaukee</small></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/crew">The crew</a>
+        <a href="/how-we-brew" aria-current="page">How we brew</a>
+        <a href="/about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="hero">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow">How we brew</p>
+          <h1>The recipe is the repository</h1>
+          <p class="lede">Driftwood's virtual desktops run on Citrix DaaS in Azure. Nobody builds them by hand. They're defined in Terraform, changed through pull requests, and rebuilt by a pipeline.</p>
+          <div class="btn-row">
+            <a class="btn" href="https://github.com/FerroqueSystems/driftwood-ale-works-daas">Read the recipe on GitHub</a>
+          </div>
+        </div>
+        <img class="hero-art" src="/img/ellie-rebuild.webp" alt="Illustration of Ellie Sorensen holding a laptop with stickers reading Automate, Rebuild, Repeat" width="527" height="720">
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Two ways to run a brewery</p>
+          <h2>Click-Ops vs. GitOps</h2>
+        </div>
+        <div class="compare">
+          <div class="card bad">
+            <h3>Click-Ops</h3>
+            <ul>
+              <li>Manual changes through wizards and consoles</li>
+              <li>No record of who changed what, or why</li>
+              <li>Configuration drifts quietly over time</li>
+              <li>Knowledge lives in people's heads</li>
+              <li>Every environment ends up a little different</li>
+            </ul>
+          </div>
+          <div class="card good">
+            <h3>GitOps</h3>
+            <ul>
+              <li>Every change is a pull request</li>
+              <li>Full history: what changed, who approved it, and why</li>
+              <li>The environment is rebuilt, not patched, so drift can't build up</li>
+              <li>The repository is the documentation</li>
+              <li>Every environment matches the code, every time</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">The brewhouse</p>
+          <h2>What the crew built</h2>
+        </div>
+        <div class="grid three">
+          <div class="card"><span class="num">01</span><h3>GitHub</h3><p>The source of truth for the environment, and where every approval is recorded.</p></div>
+          <div class="card"><span class="num">02</span><h3>Terraform</h3><p>Declarative infrastructure as code. The environment is described, not scripted step by step.</p></div>
+          <div class="card"><span class="num">03</span><h3>GitKraken</h3><p>A visual Git client, so the whole crew can follow branches and merges.</p></div>
+          <div class="card"><span class="num">04</span><h3>VS Code</h3><p>Where the environment actually gets edited.</p></div>
+          <div class="card"><span class="num">05</span><h3>Azure + Citrix DaaS</h3><p>Where it all runs.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Three environments, one pipeline</p>
+          <h2>Every image is tasted twice before it's poured</h2>
+          <p>A new desktop image starts in Dev, moves to Test for validation, and only then reaches the desktops people use.</p>
+        </div>
+        <div class="envs">
+          <div class="card"><span class="stat">1</span><span class="label">Dev</span><p>Machine built with every new image</p></div>
+          <div class="card"><span class="stat">3</span><span class="label">Test</span><p>Machines for validation before production</p></div>
+          <div class="card"><span class="stat">5</span><span class="label">Production</span><p>Desktops end users see</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Rebuilt every 30 days, on purpose</p>
+          <h2>Consistency isn't maintained. It's regenerated.</h2>
+          <ul class="list-check">
+            <li>The full environment is torn down and rebuilt on a schedule</li>
+            <li>Same Terraform, same pipeline, every single time</li>
+            <li>There's no "old" environment left around to drift</li>
+          </ul>
+        </div>
+        <img class="art" src="/img/crew-ellie.webp" alt="Illustration of Ellie Sorensen, Cellar Master, crouched beside a keg with a Cellar Cycle checklist" width="480" height="720" loading="lazy">
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap split flip">
+        <div>
+          <p class="eyebrow">Humans still decide</p>
+          <h2>Automation handles the how. People own the when.</h2>
+          <ul class="list-check">
+            <li><strong>Cutover gate:</strong> a person signs off before a new image goes live</li>
+            <li><strong>Decommission gate:</strong> a person signs off before the old one is torn down</li>
+            <li>Every approval is logged and auditable</li>
+          </ul>
+          <p>This website ships the same way. A change merges, then waits for an approval before it reaches production.</p>
+        </div>
+        <img class="art" src="/img/priya-gate.webp" alt="Illustration of Priya Chandrasekaran reviewing a tablet, pen in hand" width="460" height="720" loading="lazy">
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Why this is also a security story</p>
+          <h2>Fewer hands on the controls</h2>
+        </div>
+        <div class="grid two">
+          <div class="card"><h3>Reviewed</h3><p>Every change is peer-reviewed before it ships.</p></div>
+          <div class="card"><h3>No standing admin</h3><p>The pipeline acts, not a person clicking around a console.</p></div>
+          <div class="card"><h3>Short-lived</h3><p>Regularly rebuilt environments shrink the window an attacker has to work with.</p></div>
+          <div class="card"><h3>Audited</h3><p>A complete trail of every change and every approval. Secrets live in a vault, not typed into a wizard.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <p><strong>Driftwood Ale Works</strong> is a fictional company. It's the cast of a live Citrix DaaS demo built by <a href="https://ferroquesystems.com/">Ferroque Systems</a>. We don't brew, sell or ship beer, and there's no taproom to visit.</p>
+        <p class="fine">Characters and illustrations are made up. Any resemblance to a real brewery is a coincidence.</p>
+      </div>
+      <div>
+        <p><a href="/about">About this site</a></p>
+        <p><a href="https://github.com/FerroqueSystems/driftwood-ale-works-daas">The demo repository on GitHub</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
