@@ -51,9 +51,6 @@ State is `driftwoodtfstate/ns-firmware-lab/netscaler-config.tfstate`, next to th
 | Push to `main` | plan, then **apply**, which waits for approval on the `azure-lab` environment |
 | Manual run (from `main`) | `plan`, `apply` or `destroy`. Apply and destroy wait for approval |
 
-It shares a concurrency lock with the azure-lab workflow, so infrastructure and NetScaler changes never run at
-the same time.
-
 ## Running locally
 
 ```bash

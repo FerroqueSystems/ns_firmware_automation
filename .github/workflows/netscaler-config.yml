@@ -32,9 +32,10 @@ permissions:
   contents: read
   id-token: write
 
-# Shares the lock with azure-lab so infra and NetScaler config never run at once.
+# Its own lock. Sharing azure-lab's made GitHub cancel one of the two runs
+# when both workflows were queued (a group holds only one pending run).
 concurrency:
-  group: azure-lab
+  group: netscaler-config
   cancel-in-progress: false
 
 env:
