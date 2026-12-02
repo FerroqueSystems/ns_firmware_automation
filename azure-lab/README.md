@@ -61,17 +61,35 @@ $290/month all-in. Run `terraform destroy` between test cycles to drop it to $0.
 
 ## Prerequisites
 
-1. Accept the Marketplace terms once per subscription:
+1. Have Citrix enable the NetScaler VPX private plans for your subscription. The lab deploys 14.1 BYOL by default.
+   To use another plan, set `vpx_image_offer` and `vpx_image_sku` together. The FIPS plans use different offer names:
+
+   | Plan | `vpx_image_offer` | `vpx_image_sku` |
+   |---|---|---|
+   | VPX 14.1 BYOL (default) | `netscalervpx-141` | `netscaler_141_byol_private` |
+   | VPX 13.1 BYOL | `netscalervpx-131` | `netscaler_131_byol_private` |
+   | VPX 14.1 FIPS BYOL | `adcvpxfips-14-1` | `netscaler_141_fips_byol_private` |
+   | VPX 13.1 FIPS BYOL | `adcvpxfips-13-1` | `netscaler_131_fips_byol_private` |
+
+   Check that a plan is enabled in your region (it only appears once Citrix has added your subscription), and which
+   builds it offers for `vpx_image_version`:
+
+   ```bash
+   az vm image list-skus -l canadacentral -p citrix -f netscalervpx-141 -o table
+   az vm image list -l canadacentral -p citrix -f netscalervpx-141 -s netscaler_141_byol_private --all -o table
+   ```
+
+2. Accept the Marketplace terms once per subscription for each plan you deploy:
 
    ```bash
    az vm image terms accept --publisher citrix --offer netscalervpx-141 --plan netscaler_141_byol_private
    az vm image terms accept --publisher citrix --offer netscaler_console_agent --plan netscaler_agent_service
    ```
 
-2. Put your SSH public keys (contents, not paths) in `ssh_public_keys`. Every key is installed on every VM.
-3. In NetScaler Console, go to **Infrastructure > Agents > Set up agent** and copy the **service URL** and
+3. Put your SSH public keys (contents, not paths) in `ssh_public_keys`. Every key is installed on every VM.
+4. In NetScaler Console, go to **Infrastructure > Agents > Set up agent** and copy the **service URL** and
    **activation code**. The activation code is single-use.
-4. Get your public IP for `controlling_cidrs`: `curl -s https://ifconfig.me`.
+5. Get your public IP for `controlling_cidrs`: `curl -s https://ifconfig.me`.
 
 ## Inputs from GitHub secrets and variables
 
