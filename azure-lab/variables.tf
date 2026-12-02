@@ -152,15 +152,37 @@ variable "adc_zones" {
   }
 }
 
+# NetScaler VPX private plans (Citrix Marketplace, BYOL). Each plan is only
+# visible to subscriptions Citrix has added to its private audience, and its
+# terms must be accepted once per subscription. The FIPS plans live under
+# differently named offers:
+#
+#   offer              plan (SKU)
+#   netscalervpx-141   netscaler_141_byol_private
+#   netscalervpx-131   netscaler_131_byol_private
+#   adcvpxfips-14-1    netscaler_141_fips_byol_private
+#   adcvpxfips-13-1    netscaler_131_fips_byol_private
+
 variable "vpx_image_offer" {
-  type    = string
-  default = "netscalervpx-141"
+  description = "Citrix Marketplace offer for the VPX private plan (see the table above)."
+  type        = string
+  default     = "netscalervpx-141"
 }
 
 variable "vpx_image_sku" {
-  description = "BYOL SKU: no Citrix software meter; licence is applied via Console/pooled licensing (or runs unlicensed for lab)."
+  description = "VPX private plan ID. BYOL: no Citrix software meter; licence is applied via Console/pooled licensing (or runs unlicensed for lab)."
   type        = string
   default     = "netscaler_141_byol_private"
+
+  validation {
+    condition = contains([
+      "netscalervpx-141/netscaler_141_byol_private",
+      "netscalervpx-131/netscaler_131_byol_private",
+      "adcvpxfips-14-1/netscaler_141_fips_byol_private",
+      "adcvpxfips-13-1/netscaler_131_fips_byol_private",
+    ], "${var.vpx_image_offer}/${var.vpx_image_sku}")
+    error_message = "vpx_image_offer / vpx_image_sku must be one of the Citrix private plan pairs listed in variables.tf (FIPS plans use the adcvpxfips-* offers)."
+  }
 }
 
 variable "vpx_image_version" {
