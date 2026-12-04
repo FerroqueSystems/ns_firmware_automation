@@ -305,7 +305,7 @@ variable "deploy_demo_desktop" {
 }
 
 variable "desktop_vm_size" {
-  description = "Demo desktop size. Gen2 and NVMe (Windows Server 2025 Azure Edition supports both)."
+  description = "Demo desktop size. Gen2 and NVMe (the Windows Server 2025 Datacenter g2 image supports both)."
   type        = string
   default     = "Standard_D2als_v6"
 }
