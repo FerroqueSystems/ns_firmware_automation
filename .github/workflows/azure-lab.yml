@@ -55,6 +55,9 @@ env:
   TF_VAR_rpc_node_password: ${{ secrets.RPC_NODE_PASSWORD }}
   TF_VAR_agent_admin_password: ${{ secrets.AGENT_ADMIN_PASSWORD }}
   TF_VAR_agent_activation_code: ${{ secrets.AGENT_ACTIVATION_CODE }}
+  # Demo desktop (geo blocklist demo). DEPLOY_DEMO_DESKTOP=false skips it.
+  TF_VAR_deploy_demo_desktop: ${{ vars.DEPLOY_DEMO_DESKTOP || 'true' }}
+  TF_VAR_desktop_admin_password: ${{ secrets.DESKTOP_ADMIN_PASSWORD }}
 
 defaults:
   run:

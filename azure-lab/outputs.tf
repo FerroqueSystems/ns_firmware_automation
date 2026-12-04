@@ -48,3 +48,8 @@ output "web_private_ips" {
   description = "Backend web servers [web0 (zone 1), web1 (zone 2)]. SSH to them from the bastion."
   value       = var.deploy_web_servers ? local.web_ip : []
 }
+
+output "demo_desktop_public_ip" {
+  description = "Public IP of the demo desktop (RDP from controlling_cidrs; the address the geo blocklist demo blocks). Null when not deployed."
+  value       = one(azurerm_public_ip.desktop[*].ip_address)
+}
