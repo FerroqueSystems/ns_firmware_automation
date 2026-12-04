@@ -329,7 +329,7 @@ variable "desktop_admin_password" {
   sensitive   = true
 
   validation {
-    condition     = !var.deploy_demo_desktop || length(coalesce(var.desktop_admin_password, "")) >= 12
+    condition     = !var.deploy_demo_desktop || length(var.desktop_admin_password == null ? "" : var.desktop_admin_password) >= 12
     error_message = "Set desktop_admin_password (12+ characters, secret DESKTOP_ADMIN_PASSWORD) or set deploy_demo_desktop = false."
   }
 }
