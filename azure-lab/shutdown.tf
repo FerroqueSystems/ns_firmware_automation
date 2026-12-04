@@ -4,7 +4,8 @@
 #
 # Each VM has its own schedule resource that depends only on that VM, so a
 # failure creating one VM never leaves the others running without a schedule.
-# The VPX schedules live in modules/vpx, the web servers' in web.tf.
+# The VPX schedules live in modules/vpx, the web servers' in web.tf and the
+# demo desktop's in desktop.tf.
 #
 # Start again with: az vm start --ids $(terraform output -json vm_ids | jq -r '.[]')
 #############################################
@@ -15,6 +16,7 @@ locals {
     [azurerm_linux_virtual_machine.bastion.id],
     azurerm_linux_virtual_machine.agent[*].id,
     azurerm_linux_virtual_machine.web[*].id,
+    azurerm_windows_virtual_machine.desktop[*].id,
   )
 }
 

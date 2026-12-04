@@ -26,6 +26,8 @@ and `deploy_adm_agent_on_existing_vnet`, and updated to current azurerm (v4) and
   │                 │ LB vserver on the VIP, round robin, HTTP 80                 │
   │                 └────────────► web0 (zone 1) / web1 (zone 2), Apache          │
   └───────────────────────────────────────────────────────────────────────────────┘
+
+  VNet 10.30.0.0/24 (not peered) ── demo desktop, own public IP ── 80/443 ──► ALB VIP
 ```
 
 | Component | Detail |
@@ -36,6 +38,7 @@ and `deploy_adm_agent_on_existing_vnet`, and updated to current azurerm (v4) and
 | Bastion | Ubuntu 24.04, `Standard_D2als_v6`, SSH keys only, in snet-mgmt |
 | Console agent | `netscaler_console_agent:netscaler_agent_service`, `Standard_D4s_v3`, no public IP, auto-registers on first boot |
 | Web servers × 2 | Ubuntu 24.04 **minimal**, `Standard_D2als_v6`, zones 1 and 2, Apache serving the Driftwood Ale Works site (`web/site`), no public IPs |
+| Demo desktop | Windows Server 2025 Datacenter: Azure Edition (desktop experience, Edge), `Standard_D2als_v6`, in its own unpeered VNet with its own public IP. An outside client for the geo blocklist demo. Skip it with `deploy_demo_desktop = false` |
 | NAT gateway | Explicit outbound for snet-mgmt and snet-private (apt and git on the web servers). Default outbound access is disabled on every subnet |
 | Auto-shutdown | **Every VM** deallocates daily at **18:00 Eastern** (DST-aware). Each VM has its own schedule |
 
@@ -44,7 +47,8 @@ and `deploy_adm_agent_on_existing_vnet`, and updated to current azurerm (v4) and
 | NSG | Inbound allowed from the internet |
 |---|---|
 | `nsg-mgmt` | TCP 22 to the bastion (10.20.1.30) from `controlling_cidrs` only. Optionally 22/443 to NSIPs (`nsip_public_ip_enabled`) |
-| `nsg-public` | TCP `alb_ports` from `controlling_cidrs` only (traffic reaching the VIP through the ALB) |
+| `nsg-public` | TCP `alb_ports` from `controlling_cidrs` and the demo desktop's public IP (traffic reaching the VIP through the ALB) |
+| `nsg-desktop` | TCP 3389 (RDP) to the demo desktop from `controlling_cidrs` only |
 | `nsg-private` | Nothing. Inside the VNet, the web servers accept only TCP 80 from the NetScaler SNIPs (10.20.3.10/.11) and TCP 22 from the bastion |
 
 VNet-internal traffic (HA heartbeats/sync, agent ↔ NSIP, bastion → NSIP) and Azure LB health probes are
@@ -58,10 +62,11 @@ allowed by Azure's default rules. NSIPs and the agent have **no public IPs**. Yo
 | D4s_v3 (agent) | $0.222 | No |
 | D2als_v6 (bastion) | $0.090 | No |
 | 2 × D2als_v6 (web servers) | $0.180 | No |
-| Standard LB (≤5 rules), NAT gateway, 3 × public IP, disks | ≈ $0.10 | **Yes**, about $75/month baseline |
+| D2als_v6 Windows (demo desktop, licence included) | ≈ $0.18 | No |
+| Standard LB (≤5 rules), NAT gateway, 4 × public IP, disks | ≈ $0.11 | **Yes**, about $80/month baseline |
 
-That works out to about **$1.30/hr** for compute. With the 18:00 auto-shutdown and roughly 9 h/day on weekdays, expect around
-$330/month all-in. Run `terraform destroy` between test cycles to drop it to $0.
+That works out to about **$1.50/hr** for compute. With the 18:00 auto-shutdown and roughly 9 h/day on weekdays, expect around
+$365/month all-in. Start the demo desktop only when you need it to bring that down. Run `terraform destroy` between test cycles to drop it to $0.
 
 ## Prerequisites
 
@@ -102,10 +107,11 @@ secrets and variables straight through. Lists use JSON syntax.
 
 | Input | Store as | Example value |
 |---|---|---|
-| `adc_admin_password`, `rpc_node_password`, `agent_admin_password` | Secret | — |
+| `adc_admin_password`, `rpc_node_password`, `agent_admin_password`, `desktop_admin_password` | Secret | — |
 | `agent_activation_code` | Secret | — |
 | `agent_service_url` | Variable | `xxxx.agent.adm.cloud.com` |
 | `controlling_cidrs` | Variable | `["203.0.113.10/32"]` |
+| `deploy_demo_desktop` | Variable (optional, default `true`) | `false` |
 | `ssh_public_keys` | Variable (public keys aren't secret) | `["ssh-ed25519 AAAA... one","ssh-ed25519 AAAA... two"]` |
 
 ```yaml
@@ -114,6 +120,7 @@ env:
   TF_VAR_rpc_node_password:     ${{ secrets.RPC_NODE_PASSWORD }}
   TF_VAR_agent_admin_password:  ${{ secrets.AGENT_ADMIN_PASSWORD }}
   TF_VAR_agent_activation_code: ${{ secrets.AGENT_ACTIVATION_CODE }}
+  TF_VAR_desktop_admin_password: ${{ secrets.DESKTOP_ADMIN_PASSWORD }}
   TF_VAR_agent_service_url:     ${{ vars.AGENT_SERVICE_URL }}
   TF_VAR_controlling_cidrs:     ${{ vars.CONTROLLING_CIDRS }}
   TF_VAR_ssh_public_keys:       ${{ vars.SSH_PUBLIC_KEYS }}

@@ -140,6 +140,22 @@ resource "azurerm_network_security_group" "public" {
     source_address_prefixes    = var.controlling_cidrs
     destination_address_prefix = "*"
   }
+
+  # The demo desktop (desktop.tf) reaches the VIP as an outside client.
+  dynamic "security_rule" {
+    for_each = var.deploy_demo_desktop ? [1] : []
+    content {
+      name                       = "allow-web-from-demo-desktop"
+      priority                   = 1010
+      direction                  = "Inbound"
+      access                     = "Allow"
+      protocol                   = "Tcp"
+      source_port_range          = "*"
+      destination_port_ranges    = [for p in var.alb_ports : tostring(p)]
+      source_address_prefix      = azurerm_public_ip.desktop[0].ip_address
+      destination_address_prefix = "*"
+    }
+  }
 }
 
 resource "azurerm_subnet_network_security_group_association" "public" {

@@ -293,3 +293,43 @@ variable "auto_shutdown_timezone" {
   type        = string
   default     = "Eastern Standard Time"
 }
+
+#############################################
+# Demo desktop (desktop.tf)
+#############################################
+
+variable "deploy_demo_desktop" {
+  description = "Deploy the Windows demo desktop, an outside client for the geo blocklist demo."
+  type        = bool
+  default     = true
+}
+
+variable "desktop_vm_size" {
+  description = "Demo desktop size. Gen2 and NVMe (Windows Server 2025 Azure Edition supports both)."
+  type        = string
+  default     = "Standard_D2als_v6"
+}
+
+variable "desktop_vnet_address_space" {
+  description = "Address space of the desktop's own VNet (not peered with the lab)."
+  type        = string
+  default     = "10.30.0.0/24"
+}
+
+variable "desktop_admin_username" {
+  description = "Local administrator on the demo desktop (RDP)."
+  type        = string
+  default     = "demoadmin"
+}
+
+variable "desktop_admin_password" {
+  description = "Password for desktop_admin_username (Windows complexity rules, 12+ characters)."
+  type        = string
+  default     = null
+  sensitive   = true
+
+  validation {
+    condition     = !var.deploy_demo_desktop || length(var.desktop_admin_password == null ? "" : var.desktop_admin_password) >= 12
+    error_message = "Set desktop_admin_password (12+ characters, secret DESKTOP_ADMIN_PASSWORD) or set deploy_demo_desktop = false."
+  }
+}
