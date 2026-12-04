@@ -1,12 +1,11 @@
 # NetScaler configuration
 
 Terraform for the configuration *on* the NetScaler HA pair that [`azure-lab/`](../azure-lab/README.md) deploys.
-It covers four areas: the Driftwood Ale Works site, Console analytics for it, syslog to Console, and an IP
-reputation drop policy.
+It covers three areas: the Driftwood Ale Works site, Console analytics for it, and syslog to Console.
 
 | File | Object | Name | Detail |
 |---|---|---|---|
-| `driftwood.tf` | Features | | LB, AppFlow, IP reputation and Responder enabled |
+| `driftwood.tf` | Features | | LB and AppFlow enabled |
 | | Servers | `srv_driftwood_web0`, `srv_driftwood_web1` | 10.20.3.20 and .21, from the `web_private_ips` output in the azure-lab state |
 | | Monitor | `mon_driftwood_http` | HTTP `HEAD /`, expects 200, every 5 s |
 | | Service group | `sg_driftwood_http` | HTTP, both servers on port 80, inserts `X-Forwarded-For` |
@@ -17,9 +16,6 @@ reputation drop policy.
 | | Binding | | Policy bound to `lb_vs_driftwood_http` (request, priority 100) |
 | `syslog.tf` | Syslog action | `syslog_console_agent` | The Console agent on UDP 514, log level **ALL**, plus user-defined audit messages |
 | | Syslog policy | `syslog_console_policy` | `true`, bound globally (`SYSTEM_GLOBAL`, priority 100), so it covers the whole appliance |
-| `ip-reputation.tf` | Audit message action | `am_iprep_drop` | Logs each dropped client and its destination (goes to Console through the global syslog policy) |
-| | Responder policy | `rp_iprep_drop_malicious` | `CLIENT.IP.SRC.IPREP_IS_MALICIOUS`, plus any `iprep_demo_block_ips`, then DROP |
-| | Binding | | Global, request default, priority 100, so it covers every vserver |
 | `save.tf` | Config save | | Saves the running config at the end of an apply, but only when something changed |
 
 **Where it shows up in Console:** analytics for `lb_vs_driftwood_http` appear under **Applications** and
@@ -80,8 +76,3 @@ terraform plan
 * Don't also configure these objects by hand on the NetScaler. Terraform would fail creating names that already
   exist. To adopt hand-made objects, use `import` blocks.
 * The VIP address itself (`add ip ... -type VIP`) comes from the VPX pre-boot config in azure-lab, not from here.
-* IP reputation needs a Premium licence (`Reputation: YES` in `show license`). The appliance also needs DNS and
-  outbound HTTPS from the NSIP to download the Webroot database.
-* `iprep_demo_block_ips` (the `IPREP_DEMO_BLOCK_IPS` repo variable, a JSON list) adds addresses to the drop policy,
-  for showing a live drop. Leave it unset normally. The demo runbook is
-  [`docs/demo-ip-reputation.md`](../docs/demo-ip-reputation.md).

@@ -201,10 +201,27 @@ Leave the features on. Terraform manages them now.
 Also check that `IPREP_DEMO_BLOCK_IPS` is gone (`wsl -e gh variable list --repo FerroqueSystems/ns_firmware_automation`).
 If it's still set, the next apply blocks those addresses again.
 
-### To record part 1 again
+### To run the demo again from the start
 
-Run the cleanup job, then the part 1 job again. If you need the features *off* for a retake, that only works
-before the Terraform PR merges. Afterwards, every apply turns them back on.
+Once the Terraform PR has merged, the lab no longer matches the starting point. Every apply keeps the policy and
+the features on. To reset it:
+
+1. **Remove the job's objects** with the cleanup job above, if you haven't already. Terraform doesn't manage
+   them.
+2. **Back out the Terraform.** Merge a PR that removes `ip-reputation.tf`, its save-hash entry, the
+   `iprep_demo_block_ips` variable and its workflow line. Set `rep = false` and `responder = false` in
+   `citrixadc_nsfeature.lab`. The setting has to be explicit, because removing those attributes leaves the
+   features on. Approve the apply, which removes the Terraform objects and turns both features off.
+3. **Check on vpx0:** **Configure Advanced Features** shows IP Reputation and Responder off, and
+   **Responder > Policies** is empty.
+4. **Prepare the PR to merge on camera:** a branch that puts the Terraform back, with both features set to
+   `true`. Open the PR before the demo so its plan check has already run against the reset lab: three objects
+   to add, the features changing, and the config save.
+
+GitHub can't reopen a merged PR, so each run of the demo merges a new PR that puts the Terraform back.
+
+Without a reset, you can still re-record part 1 alone: run the cleanup job, then the part 1 job again. The
+features are already on, though, so that step changes nothing on screen.
 
 ---
 

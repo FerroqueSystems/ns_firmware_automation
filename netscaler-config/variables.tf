@@ -40,14 +40,3 @@ variable "lab_state" {
     key                  = "azure-lab.tfstate"
   }
 }
-
-variable "iprep_demo_block_ips" {
-  description = "Extra client IPv4 addresses for the IP reputation policy to drop, to show a live drop in the demo. Leave empty normally."
-  type        = list(string)
-  default     = []
-
-  validation {
-    condition     = alltrue([for ip in var.iprep_demo_block_ips : can(cidrhost("${ip}/32", 0))])
-    error_message = "iprep_demo_block_ips must contain IPv4 addresses."
-  }
-}
