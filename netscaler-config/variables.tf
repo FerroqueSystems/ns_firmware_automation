@@ -51,3 +51,20 @@ variable "iprep_demo_block_ips" {
     error_message = "iprep_demo_block_ips must contain IPv4 addresses."
   }
 }
+
+variable "geo_block_demo_desktop" {
+  description = "Put the lab's demo desktop (azure-lab output demo_desktop_public_ip) in the geo blocklist. Set false to unblock it after the demo."
+  type        = bool
+  default     = true
+}
+
+variable "geo_blocklist_ips" {
+  description = "Other client IPv4 addresses for the geo blocklist. Single addresses only: the policy matches exact text."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for ip in var.geo_blocklist_ips : can(cidrhost("${ip}/32", 0))])
+    error_message = "geo_blocklist_ips must contain single IPv4 addresses (no ranges or CIDRs)."
+  }
+}

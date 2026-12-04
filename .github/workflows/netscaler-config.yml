@@ -54,6 +54,10 @@ env:
   TF_VAR_console_client_secret: ${{ secrets.CONSOLE_CLIENT_SECRET }}
   # Demo only: JSON list of client IPs for the IP reputation policy to drop, e.g. ["203.0.113.10"].
   TF_VAR_iprep_demo_block_ips: ${{ vars.IPREP_DEMO_BLOCK_IPS || '[]' }}
+  # Geo blocklist demo: GEO_BLOCK_DEMO_DESKTOP=false unblocks the demo desktop;
+  # GEO_BLOCKLIST_IPS is a JSON list of other addresses to block.
+  TF_VAR_geo_block_demo_desktop: ${{ vars.GEO_BLOCK_DEMO_DESKTOP || 'true' }}
+  TF_VAR_geo_blocklist_ips: ${{ vars.GEO_BLOCKLIST_IPS || '[]' }}
 
 defaults:
   run:

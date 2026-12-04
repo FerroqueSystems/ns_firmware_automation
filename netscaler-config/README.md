@@ -1,8 +1,8 @@
 # NetScaler configuration
 
 Terraform for the configuration *on* the NetScaler HA pair that [`azure-lab/`](../azure-lab/README.md) deploys.
-It covers four areas: the Driftwood Ale Works site, Console analytics for it, syslog to Console, and an IP
-reputation drop policy.
+It covers five areas: the Driftwood Ale Works site, Console analytics for it, syslog to Console, an IP
+reputation drop policy, and a geo blocklist.
 
 | File | Object | Name | Detail |
 |---|---|---|---|
@@ -20,6 +20,9 @@ reputation drop policy.
 | `ip-reputation.tf` | Audit message action | `am_iprep_drop` | Logs each dropped client and its destination (goes to Console through the global syslog policy) |
 | | Responder policy | `rp_iprep_drop_malicious` | `CLIENT.IP.SRC.IPREP_IS_MALICIOUS`, plus any `iprep_demo_block_ips`, then DROP |
 | | Binding | | Global, request default, priority 100, so it covers every vserver |
+| `geo-blocklist.tf` | Policy dataset (IPv4) | `ds_geo_blocklist` | The demo desktop's public IP (azure-lab `demo_desktop_public_ip`, while `geo_block_demo_desktop` is true) plus `geo_blocklist_ips` |
+| | Responder action | `ra_geo_block_403` | 403 *Access denied* page naming the blocked address |
+| | Audit message action and policy | `am_geo_block`, `rp_geo_block` | Exact match against the dataset (`TYPECAST_TEXT_T.EQUALS_ANY`), bound globally at priority 200 |
 | `save.tf` | Config save | | Saves the running config at the end of an apply, but only when something changed |
 
 **Where it shows up in Console:** analytics for `lb_vs_driftwood_http` appear under **Applications** and
@@ -85,3 +88,6 @@ terraform plan
 * `iprep_demo_block_ips` (the `IPREP_DEMO_BLOCK_IPS` repo variable, a JSON list) adds addresses to the drop policy,
   for showing a live drop. Leave it unset normally. The demo runbook is
   [`docs/demo-ip-reputation.md`](../docs/demo-ip-reputation.md).
+* The geo blocklist's entries come from two repo variables. `GEO_BLOCK_DEMO_DESKTOP` (default `true`) blocks the
+  demo desktop. `GEO_BLOCKLIST_IPS` is a JSON list of other single IPv4 addresses. The demo runbook is
+  [`docs/demo-geo-blocklist.md`](../docs/demo-geo-blocklist.md).

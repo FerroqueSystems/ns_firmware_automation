@@ -26,6 +26,14 @@ resource "citrixadc_nsconfig_save" "lab" {
       policy  = citrixadc_responderpolicy.iprep_drop
       bound   = citrixadc_responderglobal_responderpolicy_binding.iprep_drop.id
     }
+    geo = {
+      dataset = citrixadc_policydataset.geo_blocklist
+      values  = sort(keys(citrixadc_policydataset_value_binding.geo_blocklist))
+      action  = citrixadc_responderaction.geo_block
+      message = citrixadc_auditmessageaction.geo_block
+      policy  = citrixadc_responderpolicy.geo_block
+      bound   = citrixadc_responderglobal_responderpolicy_binding.geo_block.id
+    }
     syslog = {
       action = citrixadc_auditsyslogaction.console
       policy = citrixadc_auditsyslogpolicy.console
