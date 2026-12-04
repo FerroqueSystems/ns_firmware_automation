@@ -21,11 +21,6 @@ resource "citrixadc_nsconfig_save" "lab" {
       policy    = citrixadc_appflowpolicy.console
       bound     = citrixadc_lbvserver_appflowpolicy_binding.driftwood.id
     }
-    iprep = {
-      message = citrixadc_auditmessageaction.iprep_drop
-      policy  = citrixadc_responderpolicy.iprep_drop
-      bound   = citrixadc_responderglobal_responderpolicy_binding.iprep_drop.id
-    }
     syslog = {
       action = citrixadc_auditsyslogaction.console
       policy = citrixadc_auditsyslogpolicy.console
