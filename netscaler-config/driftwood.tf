@@ -19,14 +19,13 @@ locals {
   }
 }
 
-# Features used across this config (LB for Driftwood, AppFlow for Console analytics).
+# Features used across this config: LB for Driftwood, AppFlow for Console analytics,
+# IP reputation and Responder for the reputation drop policy.
 resource "citrixadc_nsfeature" "lab" {
-  lb      = true
-  appflow = true
-  # Off until the IP reputation demo turns them on (Console job, then Terraform).
-  # Explicit, because removing an attribute leaves the feature as it is.
-  rep       = false
-  responder = false
+  lb        = true
+  appflow   = true
+  rep       = true
+  responder = true
 }
 
 resource "citrixadc_server" "web" {
