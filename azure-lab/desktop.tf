@@ -1,5 +1,5 @@
 #############################################
-# Demo "remote user" desktop: Windows Server 2025 (desktop experience, Edge)
+# Demo "remote user" desktop: Windows Server 2025 Datacenter (desktop experience, Edge)
 # in its own VNet with its own public IP, so its traffic reaches the
 # NetScaler VIP from the internet like any outside client's.
 #
@@ -103,6 +103,13 @@ resource "azurerm_windows_virtual_machine" "desktop" {
   secure_boot_enabled  = true
   vtpm_enabled         = true
 
+  # No automatic updates or platform patching: a reboot mid-webinar would be
+  # worse than a few weeks without patches on a box only RDP-reachable from
+  # controlling_cidrs. (Azure Edition images were avoided for this reason:
+  # they force AutomaticByPlatform patching.)
+  patch_mode                = "Manual"
+  automatic_updates_enabled = false
+
   os_disk {
     name                 = "${var.prefix}-desktop-osdisk"
     caching              = "ReadWrite"
@@ -112,7 +119,7 @@ resource "azurerm_windows_virtual_machine" "desktop" {
   source_image_reference {
     publisher = "MicrosoftWindowsServer"
     offer     = "WindowsServer"
-    sku       = "2025-datacenter-azure-edition"
+    sku       = "2025-datacenter-g2"
     version   = "latest"
   }
 

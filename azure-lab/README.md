@@ -38,7 +38,7 @@ and `deploy_adm_agent_on_existing_vnet`, and updated to current azurerm (v4) and
 | Bastion | Ubuntu 24.04, `Standard_D2als_v6`, SSH keys only, in snet-mgmt |
 | Console agent | `netscaler_console_agent:netscaler_agent_service`, `Standard_D4s_v3`, no public IP, auto-registers on first boot |
 | Web servers × 2 | Ubuntu 24.04 **minimal**, `Standard_D2als_v6`, zones 1 and 2, Apache serving the Driftwood Ale Works site (`web/site`), no public IPs |
-| Demo desktop | Windows Server 2025 Datacenter: Azure Edition (desktop experience, Edge), `Standard_D2als_v6`, in its own unpeered VNet with its own public IP. An outside client for the geo blocklist demo. Skip it with `deploy_demo_desktop = false` |
+| Demo desktop | Windows Server 2025 Datacenter (desktop experience, Edge, manual patching), `Standard_D2als_v6`, in its own unpeered VNet with its own public IP. An outside client for the geo blocklist demo. Skip it with `deploy_demo_desktop = false` |
 | NAT gateway | Explicit outbound for snet-mgmt and snet-private (apt and git on the web servers). Default outbound access is disabled on every subnet |
 | Auto-shutdown | **Every VM** deallocates daily at **18:00 Eastern** (DST-aware). Each VM has its own schedule |
 
